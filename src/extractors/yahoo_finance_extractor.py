@@ -27,7 +27,7 @@ class ExtractorYahooFinance(ExtractorBase):
                 try:
                     df_t = raw.xs(ticker, axis=1, level=1).copy()
                 except KeyError:
-                    print(f"⚠️ Ticker {ticker} no encontrado en la descarga.")
+                    print(f"Ticker {ticker} no encontrado en la descarga.")
                     continue
             else:
                 df_t = raw.copy()

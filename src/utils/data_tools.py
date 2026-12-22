@@ -99,11 +99,11 @@ def sincronizar_fechas(df: pd.DataFrame, columna_fecha: str = "date", columna_ti
         DataFrame filtrado con el rango temporal común.
     """
     if df.empty:
-        print("⚠️ DataFrame vacío, no se puede sincronizar.")
+        print("DataFrame vacío, no se puede sincronizar.")
         return df
 
     try:
-        print("📅 Sincronizando fechas entre los activos...")
+        print("Sincronizando fechas entre los activos...")
 
         fechas_por_ticker = df.groupby(columna_ticker)[columna_fecha].agg(["min", "max"])
         fecha_inicio_comun = fechas_por_ticker["min"].max()
@@ -117,12 +117,12 @@ def sincronizar_fechas(df: pd.DataFrame, columna_fecha: str = "date", columna_ti
 
         n_descartadas = len(df) - len(df_filtrado)
         if n_descartadas > 0:
-            print(f"⚠️ Se eliminaron {n_descartadas} registros fuera del rango común "
+            print(f"Se eliminaron {n_descartadas} registros fuera del rango común "
                   f"({fecha_inicio_comun.date()}–{fecha_fin_comun.date()}).")
 
-        print("✅ Fechas sincronizadas correctamente.\n")
+        print("Fechas sincronizadas correctamente.\n")
         return df_filtrado.reset_index(drop=True)
 
     except Exception as e:
-        print(f"⚠️ Error al sincronizar fechas: {e}")
+        print(f"Error al sincronizar fechas: {e}")
         return df
