@@ -1,7 +1,7 @@
 # MIAX Market Data Toolkit
 
 **Análisis Bursátil – Proyecto final (IA y Computación Cuántica BME)**
-Desarrollado por [Tu Nombre]
+Desarrollado por Daniel Gallego
 
 ---
 
@@ -42,8 +42,8 @@ src/
 ## Instalación
 
 ```bash
-git clone https://github.com/tuusuario/MIAX-Market-Toolkit.git
-cd MIAX-Market-Toolkit
+git clone https://github.com/DaniPro22/market-analysis-toolkit.git
+cd market-analysis-toolkit
 pip install -r requirements.txt
 ```
 
