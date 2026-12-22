@@ -1,4 +1,4 @@
-### 📊 Reporte de AENA.MC
+### Reporte de AENA.MC
 - Media close: 144.00
 - Desviación típica close: 6.53
 - Volatilidad anualizada: 21.81%

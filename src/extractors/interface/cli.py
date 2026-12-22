@@ -8,19 +8,19 @@ from src.models.series_precios import SeriePrecios
 from src.models.cartera import Cartera
 
 # =========================================================
-# 🔹 1. Selección de tipo de datos
+# 1. Selección de tipo de datos
 # =========================================================
 def seleccionar_tipo_datos():
-    print("\n📊 Seleccione el tipo de datos a extraer:")
-    print("1️⃣  Precios históricos (acciones o índices)")
-    print("2️⃣  Datos fundamentales (ratios financieros)")
-    print("3️⃣  Datos macroeconómicos (indicadores país)")
+    print("\nSeleccione el tipo de datos a extraer:")
+    print("1. Precios históricos (acciones o índices)")
+    print("2. Datos fundamentales (ratios financieros)")
+    print("3. Datos macroeconómicos (indicadores país)")
     opcion = input("Opción [1-3]: ").strip()
     return opcion
 
 
 # =========================================================
-# 🔹 2. Selección dinámica del extractor según tipo de dato
+# 2. Selección dinámica del extractor según tipo de dato
 # =========================================================
 def seleccionar_extractor(tipo_datos):
     """
@@ -29,9 +29,9 @@ def seleccionar_extractor(tipo_datos):
     """
     if tipo_datos == "1":
         print("\nSeleccione la API para obtener precios:")
-        print("1️⃣  Yahoo Finance")
-        print("2️⃣  AlphaVantage")
-        print("3️⃣  TwelveData")
+        print("1. Yahoo Finance")
+        print("2. AlphaVantage")
+        print("3. TwelveData")
         opcion = input("Opción [1-3]: ").strip()
 
         if opcion == "2":
@@ -43,32 +43,32 @@ def seleccionar_extractor(tipo_datos):
 
     elif tipo_datos == "2":
         # Solo AlphaVantage soporta datos fundamentales
-        print("\nℹ️ Los datos fundamentales solo están disponibles desde AlphaVantage.")
+        print("\nLos datos fundamentales solo están disponibles desde AlphaVantage.")
         print("""
-        📘 **Datos Fundamentales – Fuente: Alpha Vantage**
+        **Datos Fundamentales – Fuente: Alpha Vantage**
         - Solo disponible para empresas cotizadas en EE. UU.
         - Ejemplos válidos: AAPL, MSFT, TSLA, AMZN, META, JPM
         - Los ratios financieros (PER, ROE, margen neto, etc.) se calculan
         a partir de los informes de la SEC (EE. UU.).
-        ⚠️ Empresas fuera de EE. UU. (como AENA, BBVA, etc.) no devolverán resultados.
+        Empresas fuera de EE. UU. (como AENA, BBVA, etc.) no devolverán resultados.
         """)
         return ExtractorAlphaVantage()
 
     elif tipo_datos == "3":
         print("\nSeleccione la API para datos macroeconómicos:")
         print("""
-        🌍 **Datos Macroeconómicos**
+        **Datos Macroeconómicos**
         - Fuentes disponibles:
-        1️⃣ Alpha Vantage → indicadores globales (GDP, inflación, desempleo, CPI)
+        1. Alpha Vantage → indicadores globales (GDP, inflación, desempleo, CPI)
             * Países: principales economías (EE. UU., ESP, FRA, DEU, etc.)
-        2️⃣ World Bank → base de datos mundial, cobertura más amplia
+        2. World Bank → base de datos mundial, cobertura más amplia
             * Países disponibles: casi todos los códigos ISO (ESP, USA, MEX, BRA, etc.)
         - Rango temporal: normalmente 2000–actualidad.
-        ⚠️ Si un país o indicador no aparece, puede ser por falta de datos oficiales.
+        Si un país o indicador no aparece, puede ser por falta de datos oficiales.
         """)
 
-        print("\n1️⃣  AlphaVantage")
-        print("2️⃣  World Bank")
+        print("\n1. AlphaVantage")
+        print("2. World Bank")
         opcion = input("Opción [1-2]: ").strip()
 
         if opcion == "2":
@@ -77,7 +77,7 @@ def seleccionar_extractor(tipo_datos):
             return ExtractorAlphaVantage()
         
 # =========================================================
-# 🔹 3. Inputs según tipo de dato
+# 3. Inputs según tipo de dato
 # =========================================================
 def pedir_tickers_y_fechas():
     tickers = input("Ingrese los tickers separados por coma (ej: AAPL,MSFT,GOOGL): ")
@@ -98,14 +98,14 @@ def pedir_indicador_macro():
 
     while True:
         print("\nSeleccione el indicador macroeconómico:")
-        print("1️⃣  GDP (Producto Interior Bruto)")
-        print("2️⃣  INFLATION (Inflación general)")
-        print("3️⃣  UNEMPLOYMENT (Desempleo)")
-        print("4️⃣  CPI (Índice de Precios al Consumidor)")
-        print("5️⃣  Todas las anteriores")
+        print("1. GDP (Producto Interior Bruto)")
+        print("2. INFLATION (Inflación general)")
+        print("3. UNEMPLOYMENT (Desempleo)")
+        print("4. CPI (Índice de Precios al Consumidor)")
+        print("5. Todas las anteriores")
         opcion = input("Opción [1-5]: ").strip()
 
         if opcion in indicadores:
             return indicadores[opcion]
         else:
-            print("⚠️ Opción inválida. Intente nuevamente.")
+            print("Opción inválida. Intente nuevamente.")

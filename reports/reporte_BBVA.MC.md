@@ -1,4 +1,4 @@
-### 📊 Reporte de BBVA.MC
+### Reporte de BBVA.MC
 - Media close: 6.11
 - Desviación típica close: 0.64
 - Volatilidad anualizada: 25.94%

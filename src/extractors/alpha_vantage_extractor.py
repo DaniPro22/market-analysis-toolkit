@@ -14,11 +14,16 @@ class ExtractorAlphaVantage(ExtractorBase):
     """
 
     def __init__(self, api_key=None):
-        self.api_key = "0SIZNMC3TR9BZFF6"
+        self.api_key = api_key or os.getenv("ALPHA_VANTAGE_API_KEY")
+        if not self.api_key:
+            raise ValueError(
+                "Falta la clave de Alpha Vantage: pásala en api_key o define "
+                "la variable de entorno ALPHA_VANTAGE_API_KEY (ver .env.example)."
+            )
         self.base_url = "https://www.alphavantage.co/query"
 
     # ==========================
-    # 🔹 Precios históricos
+    # Precios históricos
     # ==========================
     def obtener_datos(self, tickers, fecha_inicio, fecha_fin):
         """
@@ -29,7 +34,7 @@ class ExtractorAlphaVantage(ExtractorBase):
         datos_completos = []
 
         for ticker in tickers:
-            print(f"📈 Descargando {ticker} desde AlphaVantage...")
+            print(f"Descargando {ticker} desde AlphaVantage...")
 
             # --- Intento 1: endpoint ajustado ---
             params = {
@@ -44,7 +49,7 @@ class ExtractorAlphaVantage(ExtractorBase):
 
             # --- Manejo de mensajes de error o premium ---
             if "Information" in data_json or "Note" in data_json:
-                print(f"⚠️ Endpoint premium detectado o límite alcanzado. "
+                print(f"Endpoint premium detectado o límite alcanzado. "
                     f"Cambiando a versión gratuita (TIME_SERIES_DAILY)...")
                 # Esperar un poco para evitar rate limit
                 time.sleep(15)
@@ -53,13 +58,13 @@ class ExtractorAlphaVantage(ExtractorBase):
                 data_json = response.json()
 
             if "Error Message" in data_json:
-                print(f"❌ Error en la solicitud para {ticker}: {data_json['Error Message']}")
+                print(f"Error en la solicitud para {ticker}: {data_json['Error Message']}")
                 continue
 
             # --- Validar datos ---
             data = data_json.get("Time Series (Daily)")
             if not data:
-                print(f"⚠️ No se pudieron obtener datos para {ticker}. Claves devueltas: {list(data_json.keys())}")
+                print(f"No se pudieron obtener datos para {ticker}. Claves devueltas: {list(data_json.keys())}")
                 continue
 
             # --- Construcción del DataFrame ---
@@ -90,10 +95,10 @@ class ExtractorAlphaVantage(ExtractorBase):
 
 
     # ==========================
-    # 🔹 Datos fundamentales
+    # Datos fundamentales
     # ==========================
     def obtener_datos_fundamentales(self, ticker: str):
-        print(f"📊 Descargando datos fundamentales para {ticker}...")
+        print(f"Descargando datos fundamentales para {ticker}...")
         params = {
             "function": "OVERVIEW",
             "symbol": ticker,
@@ -103,7 +108,7 @@ class ExtractorAlphaVantage(ExtractorBase):
         data = response.json()
 
         if not data or "Symbol" not in data:
-            print(f"⚠️ No se encontraron datos fundamentales para {ticker}")
+            print(f"No se encontraron datos fundamentales para {ticker}")
             return pd.DataFrame()
 
         df = pd.DataFrame([data])
@@ -111,14 +116,14 @@ class ExtractorAlphaVantage(ExtractorBase):
         return (df)
     
     # ==========================
-    # 🔹 Reporte resumen fundamentales
+    # Reporte resumen fundamentales
     # ==========================
     def report_fundamentales(self, df: pd.DataFrame) -> str:
         """
         Genera un resumen legible de los datos fundamentales descargados.
         """
         if df.empty:
-            return "⚠️ No hay datos fundamentales para mostrar.\n"
+            return "No hay datos fundamentales para mostrar.\n"
 
         def formatear_valor(valor):
             """Convierte grandes números en formato K, M, B, T."""
@@ -137,7 +142,7 @@ class ExtractorAlphaVantage(ExtractorBase):
             except (ValueError, TypeError):
                 return "-"
 
-        report_lines = ["\n📊 Reporte de datos fundamentales (AlphaVantage)\n"]
+        report_lines = ["\nReporte de datos fundamentales (AlphaVantage)\n"]
 
         for _, row in df.iterrows():
             try:
@@ -168,7 +173,7 @@ class ExtractorAlphaVantage(ExtractorBase):
 
 
     # ==========================
-    # 🔹 Datos macroeconómicos
+    # Datos macroeconómicos
     # ==========================
     def obtener_datos_macro(self, indicador: str, start_year: int, end_year: int, pais: str = None):
         """
@@ -197,11 +202,11 @@ class ExtractorAlphaVantage(ExtractorBase):
             raise ValueError(f"Indicador '{indicador}' no soportado por AlphaVantage.")
 
         url = f"https://www.alphavantage.co/query?function={indicadores_av[indicador]}&apikey={self.api_key}&datatype=json"
-        print(f"🔗 Consultando AlphaVantage ({indicador})...")
+        print(f"Consultando AlphaVantage ({indicador})...")
 
         response = requests.get(url)
         if response.status_code != 200:
-            print(f"⚠️ Error {response.status_code} al conectar con AlphaVantage")
+            print(f"Error {response.status_code} al conectar con AlphaVantage")
             return pd.DataFrame()
 
         data = response.json()
@@ -210,7 +215,7 @@ class ExtractorAlphaVantage(ExtractorBase):
         # --- procesamiento general de AlphaVantage macro ---
         key = next((k for k in data.keys() if "data" in k.lower()), None)
         if not key:
-            print(f"⚠️ Estructura inesperada en respuesta para {indicador}")
+            print(f"Estructura inesperada en respuesta para {indicador}")
             return pd.DataFrame()
 
         df = pd.DataFrame(data[key])
