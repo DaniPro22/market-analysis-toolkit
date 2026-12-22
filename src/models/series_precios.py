@@ -180,10 +180,10 @@ class SeriePrecios:
     def report(self):
         """Devuelve un reporte en formato Markdown."""
         if self.datos.empty:
-            return f"⚠️ No hay datos disponibles para {self.ticker}\n"
+            return f"No hay datos disponibles para {self.ticker}\n"
 
         return (
-            f"### 📊 Reporte de {self.ticker}\n"
+            f"### Reporte de {self.ticker}\n"
             f"- Media close: {self.media:.2f}\n"
             f"- Desviación típica close: {self.desviacion:.2f}\n"
             f"- Volatilidad anualizada: {self.volatility:.2%}\n"

@@ -4,6 +4,7 @@ import os
 import pandas as pd
 import numpy as np
 import warnings
+from dotenv import load_dotenv
 warnings.filterwarnings("ignore", category=SyntaxWarning)
 
 from src.extractors.interface.cli import (
@@ -22,6 +23,8 @@ from src.utils.export_tools import exportar_a_excel
 # 1. Flujo principal
 # =========================================================
 def main():
+    load_dotenv()  # claves de API definidas en .env
+
     print("\n" + "=" * 60)
     print("ANÁLISIS DE DATOS BURSÁTILES")
     print("=" * 60)
@@ -30,53 +33,57 @@ def main():
     tipo_datos = seleccionar_tipo_datos()
 
     # Paso 2: Elegir extractor compatible
-    extractor = seleccionar_extractor(tipo_datos)
+    try:
+        extractor = seleccionar_extractor(tipo_datos)
+    except ValueError as e:
+        print(f"\n{e}")
+        return
     # ====================================================
     # Mensaje informativo según extractor seleccionado
     # ====================================================
     if tipo_datos == "1":  # PRECIOS HISTÓRICOS
-        print("\n🧭 Guía de uso del extractor seleccionado:")
+        print("\nGuía de uso del extractor seleccionado:")
 
         if "Yahoo" in str(type(extractor)):
             print("""
-    📊 **Yahoo Finance**
+    **Yahoo Finance**
     - Cobertura global: acciones, ETFs, índices, criptos y materias primas.
     - Formato de ticker:
-    - 🇪🇸 España: AENA.MC, BBVA.MC, IBE.MC
-    - 🇩🇪 Alemania: BMW.DE, SAP.DE
-    - 🇫🇷 Francia: AIR.PA, MC.PA
-    - 🇺🇸 EE.UU.: AAPL, TSLA, JPM
-    - 🪙 Criptos: BTC-USD, ETH-USD
+    - España: AENA.MC, BBVA.MC, IBE.MC
+    - Alemania: BMW.DE, SAP.DE
+    - Francia: AIR.PA, MC.PA
+    - EE.UU.: AAPL, TSLA, JPM
+    - Criptos: BTC-USD, ETH-USD
     - No requiere API key.
-    ⚠️ Usa el sufijo del mercado correcto (.MC, .PA, .DE, etc.) o no se descargarán datos.
+    Usa el sufijo del mercado correcto (.MC, .PA, .DE, etc.) o no se descargarán datos.
     """)
 
         elif "AlphaVantage" in str(type(extractor)):
             print("""
-    📊 **Alpha Vantage**
+    **Alpha Vantage**
     - Enfoque principal: acciones y ETFs de EE. UU.
     - También soporta algunos mercados globales (pero cobertura parcial).
     - Ejemplos de tickers válidos:
-    - 🇺🇸 AAPL, MSFT, TSLA, JPM, META
+    - AAPL, MSFT, TSLA, JPM, META
     - No garantiza datos para Europa (ej. AENA, BBVA, etc.).
-    ⚠️ Requiere API key gratuita y puede limitar llamadas (5 por minuto).
+    Requiere API key gratuita y puede limitar llamadas (5 por minuto).
     """)
 
         elif "TwelveData" in str(type(extractor)):
             print("""
-    📊 **Twelve Data**
+    **Twelve Data**
     - Cobertura global (acciones, índices, ETFs, criptos, forex), pero:
-      ⚠️ **El plan gratuito solo incluye acciones y ETFs de EE. UU.**
+      **El plan gratuito solo incluye acciones y ETFs de EE. UU.**
     - Mercados accesibles sin suscripción:
-      • 🇺🇸 NASDAQ → AAPL, MSFT, TSLA:
-      • 🇺🇸 NYSE → JPM, KO, DIS
+      • NASDAQ → AAPL, MSFT, TSLA:
+      • NYSE → JPM, KO, DIS
     - Mercados **no disponibles en el plan gratuito**:
-      • 🇪🇸 España (BMAD): AENA:BMAD, BBVA:BMAD ❌
-      • 🇫🇷 Francia (EURONEXT): AIR:EURONEXT ❌
-      • 🇩🇪 Alemania (XETR): BMW:XETR ❌
+      • España (BMAD): AENA:BMAD, BBVA:BMAD
+      • Francia (EURONEXT): AIR:EURONEXT
+      • Alemania (XETR): BMW:XETR
     - Requiere API key (gratuita con 8 llamadas/minuto).
     - Ideal para: datos diarios o intradía de activos estadounidenses.
-    💡 Consejo: Para acciones europeas, usa el extractor de Yahoo Finance.
+    Consejo: Para acciones europeas, usa el extractor de Yahoo Finance.
     """)
 
 
@@ -105,14 +112,14 @@ def main():
         dfs = []
         for t in tickers:
             if hasattr(extractor, "obtener_datos_fundamentales"):
-                print(f"📊 Descargando datos fundamentales para {t}...")
+                print(f"Descargando datos fundamentales para {t}...")
                 df_fund = extractor.obtener_datos_fundamentales(t)
                 if not df_fund.empty:
                     dfs.append(df_fund)
         if dfs:
             df = pd.concat(dfs, ignore_index=True)
         else:
-            print("⚠️ No se obtuvieron datos fundamentales.")
+            print("No se obtuvieron datos fundamentales.")
 
     # ====================================================
     # TIPO 3 - DATOS MACROECONÓMICOS
@@ -120,7 +127,7 @@ def main():
     elif tipo_datos == "3":
         
 
-        print("\n🌍 Análisis de datos macroeconómicos")
+        print("\nAnálisis de datos macroeconómicos")
 
         # === Pedir país y rango temporal ===
         pais = input("Ingrese el país (código ISO o nombre, ej. USA, FRA, ESP): ").strip().upper()
@@ -137,9 +144,9 @@ def main():
             indicadores = ["GDP", "INFLATION", "UNEMPLOYMENT", "CPI"] if indicador == "ALL" else [indicador]
 
             for ind in indicadores:
-                print(f"\n📊 Descargando indicador '{ind}' para {pais} ({anio_inicio}-{anio_fin})...")
+                print(f"\nDescargando indicador '{ind}' para {pais} ({anio_inicio}-{anio_fin})...")
                 try:
-                    # 🔹 Compatibilidad con extractores (AlphaVantage / WorldBank)
+                    # Compatibilidad con extractores (AlphaVantage / WorldBank)
                     if "pais" in extractor.obtener_datos_macro.__code__.co_varnames:
                         df_i = extractor.obtener_datos_macro(ind, pais=pais, start_year=anio_inicio, end_year=anio_fin)
                     else:
@@ -147,11 +154,11 @@ def main():
 
                     if not df_i.empty:
                         all_data[ind] = df_i
-                        print(f"✅ {ind}: {len(df_i)} registros obtenidos.")
+                        print(f"{ind}: {len(df_i)} registros obtenidos.")
                     else:
-                        print(f"⚠️ No se encontraron datos para {ind}.")
+                        print(f"No se encontraron datos para {ind}.")
                 except Exception as e:
-                    print(f"⚠️ Error al obtener {ind}: {e}")
+                    print(f"Error al obtener {ind}: {e}")
 
             if indicador == "ALL":
                 continuar = False
@@ -165,7 +172,7 @@ def main():
         if all_data:
             ruta_excel = f"outputs/macro_{pais}_{anio_inicio}-{anio_fin}.xlsx"
             exportar_a_excel(ruta_excel, all_data)
-            print(f"\n📁 Datos macroeconómicos exportados correctamente a: {ruta_excel}")
+            print(f"\nDatos macroeconómicos exportados correctamente a: {ruta_excel}")
 
             print("\nResumen general:")
             for k, v in all_data.items():
@@ -182,35 +189,35 @@ def main():
                     print(f" - {k}: {len(v)} registros (sin columna de año identificable)")
 
             print("\n¿Deseas volver al menú principal o salir?")
-            print("1️⃣  Volver al menú principal")
-            print("2️⃣  Salir")
+            print("1. Volver al menú principal")
+            print("2. Salir")
             opcion_fin = input("Opción [1-2]: ").strip()
             if opcion_fin == "1":
                 return main()
             else:
-                print("\n👋 Gracias por usar el Análisis Bursátil. ¡Hasta pronto!")
+                print("\nGracias por usar el Análisis Bursátil. ¡Hasta pronto!")
                 return
 
         else:
-            print("⚠️ No se obtuvieron datos macroeconómicos.")
+            print("No se obtuvieron datos macroeconómicos.")
             return main()
 
     # ====================================================
     # Validación inicial
     # ====================================================
     if df.empty and tipo_datos != "3":
-        print("\n⚠️ No se obtuvieron datos válidos. Ejecución finalizada.")
+        print("\nNo se obtuvieron datos válidos. Ejecución finalizada.")
         return main()
 
     # ====================================================
     # Resultados según tipo
     # ====================================================
     if tipo_datos == "1":
-        print("\n✅ Datos obtenidos correctamente. Vista previa:")
+        print("\nDatos obtenidos correctamente. Vista previa:")
         print(df.head())
 
     elif tipo_datos == "2":
-        print("\n✅ Datos fundamentales obtenidos correctamente.\n")
+        print("\nDatos fundamentales obtenidos correctamente.\n")
         if hasattr(extractor, "report_fundamentales"):
             reporte = extractor.report_fundamentales(df)
             print(reporte)
@@ -218,15 +225,15 @@ def main():
             os.makedirs("reports", exist_ok=True)
             with open("reports/reporte_fundamentales.md", "w", encoding="utf-8") as f:
                 f.write(reporte)
-            print("📝 Reporte guardado en 'reports/reporte_fundamentales.md'")
+            print("Reporte guardado en 'reports/reporte_fundamentales.md'")
             print("\n¿Deseas volver al menú principal o salir?")
-            print("1️⃣  Volver al menú principal")
-            print("2️⃣  Salir")
+            print("1. Volver al menú principal")
+            print("2. Salir")
             opcion_fin = input("Opción [1-2]: ").strip()
             if opcion_fin == "1":
                 return main()
             else:
-                print("\n👋 Gracias por usar el Análisis Bursátil. ¡Hasta pronto!")
+                print("\nGracias por usar el Análisis Bursátil. ¡Hasta pronto!")
                 return
             
 
@@ -236,18 +243,18 @@ def main():
     if tipo_datos == "1":
         usar_limpieza = input("\n¿Desea aplicar limpieza avanzada (detección de outliers y NaNs)? [s/n]: ").lower()
         if usar_limpieza == "s":
-            print("\n🧹 Aplicando limpieza avanzada de datos...")
+            print("\nAplicando limpieza avanzada de datos...")
             errores = validar_df(df, columnas_unicas=["date", "ticker"], permitir_negativos=["returns"])
             if errores:
-                print(f"⚠️ Se detectaron posibles incidencias en los datos ({len(errores)} tipos).")
+                print(f"Se detectaron posibles incidencias en los datos ({len(errores)} tipos).")
 
             df = quitar_outliers(df, columnas=["close"], metodo="percentil")
             df = rellenar_na(df, estrategia="media")
-            df = sincronizar_fechas(df)  # 👈 nueva función elegante de alineación temporal
-            print("✅ Limpieza avanzada completada.\n")
+            df = sincronizar_fechas(df)  # nueva función elegante de alineación temporal
+            print("Limpieza avanzada completada.\n")
 
             # === Diagnóstico de sincronización temporal ===
-            print("🔎 Verificando solapamiento temporal entre los activos...\n")
+            print("Verificando solapamiento temporal entre los activos...\n")
 
             # Mostrar rango temporal individual por ticker
             rangos = df.groupby("ticker")["date"].agg(["min", "max", "count"])
@@ -256,11 +263,11 @@ def main():
             # Calcular intersección de fechas
             fecha_inicio_comun = rangos["min"].max()
             fecha_fin_comun = rangos["max"].min()
-            print(f"\n📅 Rango común entre todos los activos: {fecha_inicio_comun.date()} → {fecha_fin_comun.date()}")
+            print(f"\nRango común entre todos los activos: {fecha_inicio_comun.date()} → {fecha_fin_comun.date()}")
 
             # Comprobar cuántas fechas quedan en común
             fechas_comunes = df[(df["date"] >= fecha_inicio_comun) & (df["date"] <= fecha_fin_comun)]["date"].nunique()
-            print(f"📊 Nº de días comunes entre todos los activos: {fechas_comunes}\n")
+            print(f"Nº de días comunes entre todos los activos: {fechas_comunes}\n")
 
 
     # ====================================================
@@ -269,17 +276,17 @@ def main():
     if tipo_datos == "1":
         while True:
             print("\nSeleccione el tipo de análisis:")
-            print("1️⃣  Serie individual")
-            print("2️⃣  Cartera")
-            print("3️⃣  Simulación Monte Carlo")
-            print("4️⃣  Volver al menú principal")
-            print("5️⃣  Salir")
+            print("1. Serie individual")
+            print("2. Cartera")
+            print("3. Simulación Monte Carlo")
+            print("4. Volver al menú principal")
+            print("5. Salir")
             opcion_analisis = input("Opción [1-5]: ").strip()
 
             if opcion_analisis == "1":
-                print("\n=== 📈 Análisis de Serie Individual ===")
+                print("\n=== Análisis de Serie Individual ===")
 
-                # 🔹 Aseguramos que exista la carpeta reports
+                # Aseguramos que exista la carpeta reports
                 os.makedirs("reports", exist_ok=True)
 
                 for ticker in tickers:
@@ -293,25 +300,25 @@ def main():
                     ruta_reporte = f"reports/reporte_{ticker}.md"
                     with open(ruta_reporte, "w", encoding="utf-8") as f:
                         f.write(reporte)
-                    print(f"📝 Reporte guardado en: {ruta_reporte}")
+                    print(f"Reporte guardado en: {ruta_reporte}")
 
             elif opcion_analisis == "2":
-                print("\n=== 💼 Análisis de Cartera ===")
+                print("\n=== Análisis de Cartera ===")
 
-                # 1️⃣ Composición de la cartera
+                # 1. Composición de la cartera
                 cartera = Cartera(nombre="Cartera MIAX")
                 for ticker in tickers:
                     datos_ticker = df[df["ticker"] == ticker].copy()
                     serie = SeriePrecios(ticker, datos_ticker)
                     cartera.agregar_serie(serie)
-                    print(f"➕ Añadido {ticker} a la cartera ({len(datos_ticker)} observaciones).")
+                    print(f"Añadido {ticker} a la cartera ({len(datos_ticker)} observaciones).")
 
-                print("\n✅ Cartera compuesta correctamente con los siguientes activos:")
+                print("\nCartera compuesta correctamente con los siguientes activos:")
                 for t, w in cartera.pesos.items():
                     print(f"   - {t}: {w*100:.2f}%")
 
-                # 2️⃣ Reporte ejecutivo
-                print("\n📊 Calculando métricas globales...\n")
+                # 2. Reporte ejecutivo
+                print("\nCalculando métricas globales...\n")
                 reporte_cartera = cartera.report()
                 print(reporte_cartera)
 
@@ -319,10 +326,10 @@ def main():
                 os.makedirs("reports", exist_ok=True)
                 with open("reports/reporte_Mi_Cartera.md", "w", encoding="utf-8") as f:
                     f.write(reporte_cartera)
-                print("📝 Reporte guardado en 'reports/reporte_Mi_Cartera.md'")
+                print("Reporte guardado en 'reports/reporte_Mi_Cartera.md'")
 
-                # 3️⃣ Simulación Monte Carlo de la cartera
-                print("\n🎲 Ejecutando simulación Monte Carlo de la cartera completa...\n")
+                # 3. Simulación Monte Carlo de la cartera
+                print("\nEjecutando simulación Monte Carlo de la cartera completa...\n")
                 num_days = input("Nº de días (default 252): ").strip()
                 num_sim = input("Nº de simulaciones (default 500): ").strip()
                 num_days = int(num_days) if num_days else 252
@@ -331,14 +338,14 @@ def main():
                 try:
                     sim_cartera = cartera.simulate_montecarlo(num_days=num_days, num_simulations=num_sim)
                     resumen_sim = sim_cartera.describe().T[["mean", "std", "min", "50%", "max"]]
-                    print("\n📈 Resumen de la simulación de la cartera:")
+                    print("\nResumen de la simulación de la cartera:")
                     print(resumen_sim.head())
 
                     # Gráfico de la simulación
-                    print("\n🖼️ Generando gráfico de simulación de cartera...")
+                    print("\nGenerando gráfico de simulación de cartera...")
                     cartera.plot_last_portfolio_simulation()
 
-                    # 4️⃣ Exportar resultados a Excel
+                    # 4. Exportar resultados a Excel
                     ruta_excel = f"outputs/analisis_cartera_{'_'.join(tickers)}_{fecha_inicio[:4]}.xlsx"
                     datos_para_exportar = {
                         "Datos Crudos": df,
@@ -349,14 +356,14 @@ def main():
                         "Simulación Monte Carlo": resumen_sim
                     }
                     exportar_a_excel(ruta_excel, datos_para_exportar, imagenes=["simulaciones.png"])
-                    print(f"\n📁 Resultados exportados correctamente a: {ruta_excel}\n")
+                    print(f"\nResultados exportados correctamente a: {ruta_excel}\n")
 
                 except Exception as e:
-                    print(f"⚠️ Error durante la simulación de la cartera: {e}")
+                    print(f"Error durante la simulación de la cartera: {e}")
 
 
             elif opcion_analisis == "3":
-                print("\n=== 🎲 Simulación Monte Carlo Individual por Activo ===")
+                print("\n=== Simulación Monte Carlo Individual por Activo ===")
 
                 num_days = input("Nº de días (default 252): ").strip()
                 num_sim = input("Nº de simulaciones (default 500): ").strip()
@@ -364,10 +371,10 @@ def main():
                 num_sim = int(num_sim) if num_sim else 500
 
                 resultados_simulaciones = {}
-                print("\n🚀 Ejecutando simulaciones Monte Carlo...\n")
+                print("\nEjecutando simulaciones Monte Carlo...\n")
 
                 for ticker in tickers:
-                    print(f"📈 Simulando {ticker}...")
+                    print(f"Simulando {ticker}...")
 
                     datos_ticker = df[df["ticker"] == ticker].copy()
                     serie = SeriePrecios(ticker, datos_ticker)
@@ -391,12 +398,12 @@ def main():
                         )
 
                         # Mostramos resumen por consola
-                        print(f"\n📊 Resumen de la simulación de {ticker}:")
+                        print(f"\nResumen de la simulación de {ticker}:")
                         print(sim.head())
-                        print(f"🖼️ Gráfico guardado en: {grafico_path}\n")
+                        print(f"Gráfico guardado en: {grafico_path}\n")
 
                     except Exception as e:
-                        print(f"⚠️ Error en la simulación de {ticker}: {e}\n")
+                        print(f"Error en la simulación de {ticker}: {e}\n")
 
                 # Exportar todas las simulaciones a un solo Excel
                 if resultados_simulaciones:
@@ -411,17 +418,17 @@ def main():
 
                     # Exportamos simulaciones con gráficos incrustados
                     exportar_a_excel(ruta_excel, hojas_export, imagenes=imagenes_paths)
-                    print(f"\n📁 Todas las simulaciones exportadas a: {ruta_excel} (con gráficos individuales)")
+                    print(f"\nTodas las simulaciones exportadas a: {ruta_excel} (con gráficos individuales)")
 
                 else:
-                    print("⚠️ No se generaron simulaciones válidas.")
+                    print("No se generaron simulaciones válidas.")
 
             elif opcion_analisis == "4":
-                print("\n↩️ Volviendo al menú principal...\n")
+                print("\nVolviendo al menú principal...\n")
                 break  # rompe el while y sale del menú de análisis
 
             elif opcion_analisis == "5":
-                print("\n👋 Gracias por usar el Análisis Bursátil. ¡Hasta pronto!")
+                print("\nGracias por usar el Análisis Bursátil. ¡Hasta pronto!")
                 return
             
     return main()

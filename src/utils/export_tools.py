@@ -12,17 +12,17 @@ def exportar_a_excel(ruta_salida: str, hojas: dict, imagenes: list = None):
 
     os.makedirs(os.path.dirname(ruta_salida), exist_ok=True)
 
-    # 1️⃣ Exportar todas las hojas
+    # 1. Exportar todas las hojas
     with pd.ExcelWriter(ruta_salida, engine="openpyxl") as writer:
         for nombre, contenido in hojas.items():
             if isinstance(contenido, pd.DataFrame):
                 filas, columnas = contenido.shape
                 if filas > 1_048_000:
-                    print(f"⚠️ Hoja '{nombre}' demasiado grande ({filas:,} filas). Guardando parcial en Excel y completa en CSV.")
+                    print(f"Hoja '{nombre}' demasiado grande ({filas:,} filas). Guardando parcial en Excel y completa en CSV.")
                     contenido.head(50_000).to_excel(writer, sheet_name=nombre[:31], index=False)
                     csv_path = ruta_salida.replace(".xlsx", f"_{nombre}.csv")
                     contenido.to_csv(csv_path, index=False, encoding="utf-8-sig")
-                    print(f"📁 CSV completo guardado en: {csv_path}")
+                    print(f"CSV completo guardado en: {csv_path}")
                 else:
                     contenido.to_excel(writer, sheet_name=nombre[:31], index=False)
             else:
@@ -30,7 +30,7 @@ def exportar_a_excel(ruta_salida: str, hojas: dict, imagenes: list = None):
                 df_texto = pd.DataFrame({"Contenido": [str(contenido)]})
                 df_texto.to_excel(writer, sheet_name=nombre[:31], index=False)
 
-    # 2️⃣ Reabrir para insertar gráficos
+    # 2. Reabrir para insertar gráficos
     wb = load_workbook(ruta_salida)
 
     # a) Gráficos automáticos (series temporales)
@@ -81,5 +81,5 @@ def exportar_a_excel(ruta_salida: str, hojas: dict, imagenes: list = None):
     wb.save(ruta_salida)
     wb.close()
 
-    print(f"✅ Archivo Excel exportado con gráficos: {ruta_salida}")
+    print(f"Archivo Excel exportado con gráficos: {ruta_salida}")
 

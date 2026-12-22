@@ -1,17 +1,17 @@
-# 📈 MIAX Market Data Toolkit
+# MIAX Market Data Toolkit
 
 **Análisis Bursátil – Proyecto final (IA y Computación Cuántica BME)**
 Desarrollado por [Tu Nombre]
 
 ---
 
-## 🎯 Objetivo
+## Objetivo
 
 Crear un conjunto de herramientas modulares para **la obtención y análisis de información bursátil**, capaz de conectarse a múltiples APIs, estandarizar los datos y ofrecer simulaciones financieras como Monte Carlo, reportes automáticos y limpieza avanzada de datos.
 
 ---
 
-## 🧩 Estructura general
+## Estructura general
 
 ```          
 src/
@@ -39,7 +39,7 @@ src/
 
 ---
 
-## ⚙️ Instalación
+## Instalación
 
 ```bash
 git clone https://github.com/tuusuario/MIAX-Market-Toolkit.git
@@ -47,9 +47,11 @@ cd MIAX-Market-Toolkit
 pip install -r requirements.txt
 ```
 
+Alpha Vantage y Twelve Data necesitan una clave de API gratuita: copia `.env.example` como `.env` y rellena `ALPHA_VANTAGE_API_KEY` y `TWELVE_DATA_API_KEY`. Yahoo Finance y World Bank no necesitan clave.
+
 ---
 
-## 🚀 Ejecución
+## Ejecución
 
 ```bash
 python main.py
@@ -57,14 +59,14 @@ python main.py
 
 El programa abrirá un menú interactivo donde podrás elegir:
 
-1️⃣ Descargar precios históricos
-2️⃣ Obtener datos fundamentales
-3️⃣ Extraer indicadores macroeconómicos
-4️⃣ Analizar carteras y simulaciones
+1. Descargar precios históricos
+2. Obtener datos fundamentales
+3. Extraer indicadores macroeconómicos
+4. Analizar carteras y simulaciones
 
 ---
 
-## 🧠 Estandarización de datos
+## Estandarización de datos
 
 Independientemente de la API utilizada, el formato de salida sigue siempre la misma estructura:
 
@@ -75,7 +77,7 @@ Esto permite reutilizar el mismo análisis y visualización sin cambios de códi
 
 ---
 
-## 🧮 Principales clases
+## Principales clases
 
 ### `SeriePrecios`
 
@@ -100,7 +102,7 @@ Agrupa múltiples `SeriePrecios` y calcula métricas globales:
 
 ---
 
-## 🎲 Simulación Monte Carlo
+## Simulación Monte Carlo
 
 Implementación basada en el **Geometric Brownian Motion (GBM)**
 
@@ -117,7 +119,7 @@ Resultados:
 
 ---
 
-## 🧹 Limpieza y preprocesado
+## Limpieza y preprocesado
 
 Incluye funciones en `utils/data_tools.py`:
 
@@ -128,7 +130,7 @@ Incluye funciones en `utils/data_tools.py`:
 
 ---
 
-## 📑 Reportes y exportación
+## Reportes y exportación
 
 El programa genera:
 
@@ -138,6 +140,6 @@ El programa genera:
 
 ---
 
-## 🧭 Diagrama de dependencias
+## Diagrama de dependencias
 
 ![Diagrama de dependencias](https://github.com/user-attachments/assets/4e06ec33-59e4-4b70-87b1-375bc4bc093b)

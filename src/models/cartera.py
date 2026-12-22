@@ -38,7 +38,7 @@ class Cartera:
                 df_rets = s.datos["close"].pct_change().dropna()
                 vols[s.ticker] = df_rets.std() if not df_rets.empty else np.nan
             except Exception as e:
-                print(f"⚠️ No se pudo calcular la volatilidad de {s.ticker}: {e}")
+                print(f"No se pudo calcular la volatilidad de {s.ticker}: {e}")
                 vols[s.ticker] = np.nan
 
         # Si alguna volatilidad es NaN o cero → pesos iguales
@@ -68,10 +68,10 @@ class Cartera:
                 dfs.append(s.returns.rename(s.ticker))
 
         if not dfs:
-            print("⚠️ No hay retornos válidos en las series.")
+            print("No hay retornos válidos en las series.")
             return pd.DataFrame()
 
-        # 🔹 Alineación temporal estricta (solo fechas comunes)
+        # Alineación temporal estricta (solo fechas comunes)
         df_rets = pd.concat(dfs, axis=1, join=metodo_union).dropna()
         df_rets = df_rets.sort_index()
 
@@ -82,7 +82,7 @@ class Cartera:
         df_rets = self.calcular_retornos()
 
         if df_rets.empty:
-            print("⚠️ No hay datos coincidentes entre las series para calcular métricas.")
+            print("No hay datos coincidentes entre las series para calcular métricas.")
             return {
                 "ret_anualizado": np.nan,
                 "vol_anualizada": np.nan,
@@ -158,29 +158,29 @@ class Cartera:
         Genera un reporte ejecutivo de la cartera con control de errores.
         """
         if not self.series:
-            return f"⚠️ La cartera '{self.nombre}' no contiene activos.\n"
+            return f"La cartera '{self.nombre}' no contiene activos.\n"
 
         metrics = self.calcular_metricas_globales()
 
         if not metrics["pesos"]:
             return (
-                f"⚠️ No se pudieron calcular métricas para la cartera '{self.nombre}'.\n"
+                f"No se pudieron calcular métricas para la cartera '{self.nombre}'.\n"
                 f"Revisa los tickers o el rango temporal.\n"
             )
 
         corr_mean = self.calcular_diversificacion()
 
         lines = [
-            f"## 💼 Reporte Ejecutivo - Cartera: {self.nombre}",
+            f"## Reporte Ejecutivo - Cartera: {self.nombre}",
             "",
-            f"**📊 Métricas Globales:**",
+            f"**Métricas Globales:**",
             f"- Retorno anualizado: {metrics['ret_anualizado']*100:.2f}%",
             f"- Volatilidad anualizada: {metrics['vol_anualizada']*100:.2f}%",
             f"- Sharpe Ratio: {metrics['sharpe']:.2f}",
             f"- VaR (95%): {metrics['var_95']:.2f}%",
             f"- CVaR (95%): {metrics['cvar_95']:.2f}%",
             "",
-            f"**⚖️ Composición de la cartera:**"
+            f"**Composición de la cartera:**"
         ]
 
         for t, w in metrics["pesos"].items():
@@ -188,12 +188,12 @@ class Cartera:
 
         lines += [
             "",
-            f"**🔗 Diversificación:**",
+            f"**Diversificación:**",
             f"- Correlación media entre activos: {corr_mean:.2f}",
             f"- Número de activos: {len(self.series)}",
             "",
             f"---",
-            f"📈 *Análisis agregado sobre {len(self.calcular_retornos())} observaciones de precios.*",
+            f"*Análisis agregado sobre {len(self.calcular_retornos())} observaciones de precios.*",
             ""
         ]
 

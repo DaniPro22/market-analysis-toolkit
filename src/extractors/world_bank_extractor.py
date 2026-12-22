@@ -45,9 +45,9 @@ class ExtractorWorldBank:
         # Validamos código de país
         pais = pais.upper()
         if len(pais) != 3:
-            print(f"⚠️ Aviso: El Banco Mundial usa códigos ISO-3 (ej. ESP). Usando '{pais}' igualmente.")
+            print(f"Aviso: El Banco Mundial usa códigos ISO-3 (ej. ESP). Usando '{pais}' igualmente.")
 
-        print(f"🔗 Conectando con el Banco Mundial ({indicador_key}, código: {indicador_code})...")
+        print(f"Conectando con el Banco Mundial ({indicador_key}, código: {indicador_code})...")
 
         try:
             df_data = wb.data.fetch(
@@ -58,13 +58,13 @@ class ExtractorWorldBank:
                 numericTimeKeys=True,
             )
             if not df_data:
-                print(f"⚠️ No se encontraron datos para {indicador_key} ({pais})")
+                print(f"No se encontraron datos para {indicador_key} ({pais})")
                 return pd.DataFrame()
 
             df = pd.DataFrame(df_data)
 
         except Exception as e:
-            print(f"⚠️ Error al descargar datos de {indicador_key}: {e}")
+            print(f"Error al descargar datos de {indicador_key}: {e}")
             return pd.DataFrame()
 
         # =========================================================
@@ -98,7 +98,7 @@ class ExtractorWorldBank:
         df = df[[c for c in columnas_principales if c in df.columns]].reset_index(drop=True)
         df = df.sort_values("AÑO")
 
-        print(f"✅ Datos World Bank - {indicador_key}: {len(df)} registros para {pais} ({start_year}-{end_year})")
+        print(f"Datos World Bank - {indicador_key}: {len(df)} registros para {pais} ({start_year}-{end_year})")
         return df
 
     # =========================================================
@@ -107,9 +107,9 @@ class ExtractorWorldBank:
     def generar_reporte(self, data: pd.DataFrame) -> str:
         """Genera un resumen en formato texto de los indicadores obtenidos."""
         if data.empty:
-            return "⚠️ No se encontraron datos para generar el reporte."
+            return "No se encontraron datos para generar el reporte."
 
-        lines = ["## 🌐 Reporte Macroeconómico - World Bank\n"]
+        lines = ["## Reporte Macroeconómico - World Bank\n"]
         for indicador in data["INDICADOR"].unique():
             subset = data[data["INDICADOR"] == indicador]
             pais = subset["PAIS"].iloc[0] if "PAIS" in subset.columns else "N/A"

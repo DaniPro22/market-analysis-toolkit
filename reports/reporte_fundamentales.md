@@ -1,5 +1,5 @@
 
-📊 Reporte de datos fundamentales (AlphaVantage)
+Reporte de datos fundamentales (AlphaVantage)
 
 
 AAPL: Apple Inc

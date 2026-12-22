@@ -12,17 +12,22 @@ class ExtractorTwelveData(ExtractorBase):
     """
 
     def __init__(self, api_key=None):
-        self.api_key = "ec4022f800244ac291656f7964340a70"
+        self.api_key = api_key or os.getenv("TWELVE_DATA_API_KEY")
+        if not self.api_key:
+            raise ValueError(
+                "Falta la clave de Twelve Data: pásala en api_key o define "
+                "la variable de entorno TWELVE_DATA_API_KEY (ver .env.example)."
+            )
         self.base_url = "https://api.twelvedata.com"
 
     # ==========================
-    # 🔹 Precios históricos
+    # Precios históricos
     # ==========================
     def obtener_datos(self, tickers, fecha_inicio, fecha_fin):
         datos_completos = []
 
         for ticker in tickers:
-            print(f"📈 Descargando {ticker} desde TwelveData...")
+            print(f"Descargando {ticker} desde TwelveData...")
             params = {
                 "symbol": ticker,
                 "interval": "1day",
@@ -35,7 +40,7 @@ class ExtractorTwelveData(ExtractorBase):
             data = response.json().get("values", [])
 
             if not data:
-                print(f"⚠️ No se pudieron obtener datos para {ticker}")
+                print(f"No se pudieron obtener datos para {ticker}")
                 continue
 
             df = pd.DataFrame(data)
@@ -51,12 +56,12 @@ class ExtractorTwelveData(ExtractorBase):
             return pd.DataFrame()
 
     # ==========================
-    # 🔸 No soporta fundamentales ni macro, se crean los métodos por conveniencia entre clases o de cara a un futuro
+    # No soporta fundamentales ni macro, se crean los métodos por conveniencia entre clases o de cara a un futuro
     # ==========================
     def obtener_datos_fundamentales(self, ticker: str) -> pd.DataFrame:
-        print(f"⚠️ TwelveData no soporta métricas fundamentales para {ticker}")
+        print(f"TwelveData no soporta métricas fundamentales para {ticker}")
         return pd.DataFrame()
 
     def obtener_datos_macro(self, indicador: str) -> pd.DataFrame:
-        print(f"⚠️ TwelveData no soporta indicadores macroeconómicos ({indicador})")
+        print(f"TwelveData no soporta indicadores macroeconómicos ({indicador})")
         return pd.DataFrame()
